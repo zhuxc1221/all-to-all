@@ -1,5 +1,6 @@
 ---
 name: all-to-all
+license: MIT
 description: Convert files between formats, transcode media, extract content, and verify outputs using available tools. 将已有文件或粘贴的内容转换为用户指定的文件格式。适用于单个或批量转档、转码、提取和跨类型导出，包括“转成 PDF”“视频转 MP3”“扫描件转 Excel”等请求。根据输入内容选择本机可用的转换器，交付经过检查的目标文件。
 ---
 

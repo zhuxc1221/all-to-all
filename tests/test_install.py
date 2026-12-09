@@ -26,6 +26,7 @@ class PortableInstallation(unittest.TestCase):
                     dest = (workspace / project if scope == "project" else home / personal) / "skills" / "all-to-all"
                     subprocess.run(args, env=env, check=True, capture_output=True)
                     self.assertTrue((dest / "references/routes.md").is_file())
+                    self.assertEqual((dest / "LICENSE").read_bytes(), (INSTALL.parents[1] / "LICENSE").read_bytes())
                     self.assertEqual((dest / "agents/openai.yaml").is_file(), host == "codex")
                     self.assertFalse((dest / ".git").exists())
                     (workspace / "input.csv").write_text("id\n00123\n", encoding="utf-8")

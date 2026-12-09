@@ -4,7 +4,7 @@
 
 **A portable Agent Skill for converting files and checking what survives the conversion.**
 
-[简体中文](README-zh.md) · [Set up](#set-up) · [Conversion guide](#conversion-guide) · [Limits](#conversion-limits) · [Privacy](#privacy)
+[简体中文](README-zh.md) · [MIT](LICENSE) · [Set up](#set-up) · [Conversion guide](#conversion-guide) · [Limits](#conversion-limits) · [Privacy](#privacy)
 
 <img src="assets/workflow.svg" width="100%" alt="Inspect the source, convert a copy, then reopen the output and check what matters.">
 
@@ -38,7 +38,7 @@ Run **one** command for the host you use. The installer copies the skill files l
 
 To install for one project, append `--project PATH` to the install command. The project directories are `.claude/skills`, `.github/skills`, and `.agents/skills`, respectively. If you already have a working Codex installation, keep it and skip installing a duplicate.
 
-Other compatible hosts can load the same `all-to-all/` folder from their documented skills directory. Keep [SKILL.md](SKILL.md), `scripts/table_convert.py`, and `references/routes.md` together. The optional `agents/openai.yaml` is only UI metadata for Codex. A text-only assistant without file or tool access can explain a conversion but cannot produce the output itself.
+Other compatible hosts can load the same `all-to-all/` folder from their documented skills directory. Keep [SKILL.md](SKILL.md), [LICENSE](LICENSE), `scripts/table_convert.py`, and `references/routes.md` together. The optional `agents/openai.yaml` is only UI metadata for Codex. A text-only assistant without file or tool access can explain a conversion but cannot produce the output itself.
 
 > Convert input.csv to JSON. Keep the account IDs as strings and check that 00123 still has both leading zeros.
 
@@ -100,3 +100,7 @@ Input defaults to UTF-8 and accepts a BOM. Output is UTF-8. The script holds the
 ## Privacy
 
 The table script runs locally and makes no network requests. The skill does not upload files to an online converter when a tool is missing. Files and tool output shared with an assistant are subject to that service’s data settings.
+
+## License
+
+[MIT](LICENSE).

@@ -4,7 +4,7 @@
 
 **一个可在多种 AI 助手中使用的文件转换技能，按用途转换文件，并检查转换后保留了什么。**
 
-[English](README.md) · [安装](#安装) · [哪些可以转](#哪些可以转) · [哪些无法实现](#哪些无法实现) · [隐私](#隐私)
+[English](README.md) · [MIT](LICENSE) · [安装](#安装) · [哪些可以转](#哪些可以转) · [哪些无法实现](#哪些无法实现) · [隐私](#隐私)
 
 <img src="assets/workflow-zh.svg" width="100%" alt="检查源文件，转换副本，重新打开成品并核对内容。">
 
@@ -38,7 +38,7 @@ cd all-to-all
 
 只想在某个项目中使用，可在安装命令后加 `--project 项目路径`。上述三个工具的项目技能目录分别是 `.claude/skills`、`.github/skills`、`.agents/skills`。已经在 Codex 中装过且能用，可以直接保留，不必重复安装。
 
-其他兼容工具也可以按各自文档手动放置 `all-to-all/` 文件夹，其中保留 [SKILL.md](SKILL.md)、`scripts/table_convert.py` 和 `references/routes.md`。可选的 `agents/openai.yaml` 只用于 Codex 界面展示。纯聊天环境若无法读取文件、执行工具，只能说明转换步骤。
+其他兼容工具也可以按各自文档手动放置 `all-to-all/` 文件夹，其中保留 [SKILL.md](SKILL.md)、[LICENSE](LICENSE)、`scripts/table_convert.py` 和 `references/routes.md`。可选的 `agents/openai.yaml` 只用于 Codex 界面展示。纯聊天环境若无法读取文件、执行工具，只能说明转换步骤。
 
 > 把 input.csv 转成 JSON。账户编号保留为字符串，并检查 00123 开头的两个零是否保留。
 
@@ -96,3 +96,7 @@ python3 -m unittest discover -s tests -v
 ## 隐私
 
 表格脚本在本机运行，不发起网络请求。缺少工具时，技能不会自行把文件上传到在线转换服务。交给助手的文件和工具输出受对应服务的数据设置约束。
+
+## 许可证
+
+[MIT](LICENSE)。

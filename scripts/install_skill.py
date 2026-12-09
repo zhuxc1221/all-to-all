@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 DIRS = {"claude": (".claude", ".claude"), "copilot": (".copilot", ".github"),
         "codex": (".agents", ".agents")}
-FILES = ("SKILL.md", "scripts/table_convert.py", "references/routes.md")
+FILES = ("SKILL.md", "LICENSE", "scripts/table_convert.py", "references/routes.md")
 
 
 def main():
