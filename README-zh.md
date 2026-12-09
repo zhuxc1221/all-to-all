@@ -2,7 +2,7 @@
 
 # All to All · 文件格式转换
 
-**一个 Codex 技能，按用途转换文件，并检查转换后保留了什么。**
+**一个可在多种 AI 助手中使用的文件转换技能，按用途转换文件，并检查转换后保留了什么。**
 
 [English](README.md) · [安装](#安装) · [哪些可以转](#哪些可以转) · [哪些无法实现](#哪些无法实现) · [隐私](#隐私)
 
@@ -12,28 +12,35 @@
 
 ---
 
-把文件交给 Codex，告诉它成品要用在哪里。同一份 PDF，如果用来投影，每页转成一张幻灯片图片就够了。如果还要修改标题和图表，就需要重建可编辑对象。用途决定了该选哪条转换路线，也决定了交付前要检查什么。
+把文件或路径交给助手，告诉它成品要用在哪里。同一份 PDF，如果用来投影，每页转成一张幻灯片图片就够了。如果还要修改标题和图表，就需要重建可编辑对象。用途决定了该选哪条转换路线，也决定了交付前要检查什么。
 
 ## 运行条件
 
-- Codex 能读取源文件，并调用本机的转换工具。
+- 通过助手转换时，助手需支持 [Agent Skills](https://agentskills.io/specification)，能读取源文件并调用转换工具。只转 CSV、TSV 和扁平 JSON 时，也可以[直接运行 Python 脚本](#单独使用表格脚本)。
 - 内置表格脚本使用 Python 3.7 或更高版本，无第三方 Python 依赖。其他路线按需准备工具，例如用 LibreOffice 导出办公文档，用 FFmpeg 处理音视频。
 
 ## 安装
 
-[SKILL.md](SKILL.md) 位于仓库根目录。在 macOS 或 Linux 上运行：
+下载并解压仓库，或用 Git 克隆后进入仓库目录：
 
 ```sh
-skills="${CODEX_HOME:-$HOME/.codex}/skills"
-mkdir -p "$skills"
-git clone https://github.com/zhuxc1221/all-to-all.git "$skills/all-to-all"
+git clone https://github.com/zhuxc1221/all-to-all.git
+cd all-to-all
 ```
 
-Windows 用户可将仓库解压到 `%USERPROFILE%\.codex\skills\all-to-all`。如果设置了 `CODEX_HOME`，使用其中的 `skills` 目录。安装后，打开 `all-to-all` 目录应能直接看到 `SKILL.md`。
+按你使用的工具选**一条**命令。安装器只在本机复制文件，遇到已有安装会退出并保留原件。Windows 可将 `python3` 换成 `py -3`。
 
-在 Codex 中附上文件，就可以这样用：
+| 工具 | 安装到个人目录 | 调用示例 |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `python3 scripts/install_skill.py claude` | `/all-to-all 把 input.csv 转成 output.json` |
+| [VS Code 中的 GitHub Copilot](https://code.visualstudio.com/docs/agent-customization/agent-skills) | `python3 scripts/install_skill.py copilot` | 在智能体聊天中要求“用 all-to-all 转换工作区里的 input.csv”。 |
+| [Codex](https://developers.openai.com/codex/skills) | `python3 scripts/install_skill.py codex` | `$all-to-all 把 input.csv 转成 output.json` |
 
-> 用 $all-to-all 把这份 CSV 转成 JSON。账户编号保留为字符串，检查 00123 开头的两个零还在不在。
+只想在某个项目中使用，可在安装命令后加 `--project 项目路径`。上述三个工具的项目技能目录分别是 `.claude/skills`、`.github/skills`、`.agents/skills`。已经在 Codex 中装过且能用，可以直接保留，不必重复安装。
+
+其他兼容工具也可以按各自文档手动放置 `all-to-all/` 文件夹，其中保留 [SKILL.md](SKILL.md)、`scripts/table_convert.py` 和 `references/routes.md`。可选的 `agents/openai.yaml` 只用于 Codex 界面展示。纯聊天环境若无法读取文件、执行工具，只能说明转换步骤。
+
+> 把 input.csv 转成 JSON。账户编号保留为字符串，并检查 00123 开头的两个零是否保留。
 
 ## 工作流程
 
@@ -88,4 +95,4 @@ python3 -m unittest discover -s tests -v
 
 ## 隐私
 
-表格脚本在本机运行，不发起网络请求。缺少工具时，技能不会自行把文件上传到在线转换服务。附到 Codex 对话中的文件和工具输出，仍受模型服务的数据设置约束。
+表格脚本在本机运行，不发起网络请求。缺少工具时，技能不会自行把文件上传到在线转换服务。交给助手的文件和工具输出受对应服务的数据设置约束。

@@ -2,7 +2,7 @@
 
 # All to All
 
-**A Codex skill for converting files and checking what survives the conversion.**
+**A portable Agent Skill for converting files and checking what survives the conversion.**
 
 [简体中文](README-zh.md) · [Set up](#set-up) · [Conversion guide](#conversion-guide) · [Limits](#conversion-limits) · [Privacy](#privacy)
 
@@ -12,28 +12,35 @@
 
 ---
 
-Attach a file and tell Codex what you need to do with the result. A PDF for a presentation can become one slide image per page. A deck you plan to edit needs text boxes and graphics rebuilt. The skill uses that distinction to choose a tool and decide what to verify.
+Give your assistant a file or path and tell it what you need to do with the result. A PDF for a presentation can become one slide image per page. A deck you plan to edit needs text boxes and graphics rebuilt. The skill uses that distinction to choose a tool and decide what to verify.
 
 ## Requirements
 
-- Codex with access to the files and local conversion tools.
+- For assistant-driven conversion, use an [Agent Skills](https://agentskills.io/specification) host with access to the source files and local conversion tools. For CSV, TSV, and flat JSON, you can also [run the Python script directly](#run-the-table-converter).
 - The bundled table converter needs Python 3.7 or later and uses only the standard library. Other routes need a suitable tool, such as LibreOffice for office documents or FFmpeg for audio and video. Install only what your task needs.
 
 ## Set up
 
-The repository root contains [SKILL.md](SKILL.md). Clone it into your personal skills directory on macOS or Linux:
+Download and extract the repository, or clone it and enter its directory:
 
 ```sh
-skills="${CODEX_HOME:-$HOME/.codex}/skills"
-mkdir -p "$skills"
-git clone https://github.com/zhuxc1221/all-to-all.git "$skills/all-to-all"
+git clone https://github.com/zhuxc1221/all-to-all.git
+cd all-to-all
 ```
 
-On Windows, extract the repository to `%USERPROFILE%\.codex\skills\all-to-all`. If you use `CODEX_HOME`, place it under that directory’s `skills` folder. In either case, `SKILL.md` should sit directly inside `all-to-all`.
+Run **one** command for the host you use. The installer copies the skill files locally and leaves an existing installation untouched. On Windows you can use `py -3` in place of `python3`.
 
-Attach a file in Codex and try:
+| Host | Personal install command | Try it |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `python3 scripts/install_skill.py claude` | `/all-to-all Convert input.csv to output.json` |
+| [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills) | `python3 scripts/install_skill.py copilot` | In agent chat, ask it to use all-to-all to convert a workspace file. |
+| [Codex](https://developers.openai.com/codex/skills) | `python3 scripts/install_skill.py codex` | `$all-to-all Convert input.csv to output.json` |
 
-> Use $all-to-all to convert this CSV to JSON. Keep the account IDs as strings and check that 00123 still has both leading zeros.
+To install for one project, append `--project PATH` to the install command. The project directories are `.claude/skills`, `.github/skills`, and `.agents/skills`, respectively. If you already have a working Codex installation, keep it and skip installing a duplicate.
+
+Other compatible hosts can load the same `all-to-all/` folder from their documented skills directory. Keep [SKILL.md](SKILL.md), `scripts/table_convert.py`, and `references/routes.md` together. The optional `agents/openai.yaml` is only UI metadata for Codex. A text-only assistant without file or tool access can explain a conversion but cannot produce the output itself.
+
+> Convert input.csv to JSON. Keep the account IDs as strings and check that 00123 still has both leading zeros.
 
 ## Workflow
 
@@ -92,4 +99,4 @@ Input defaults to UTF-8 and accepts a BOM. Output is UTF-8. The script holds the
 
 ## Privacy
 
-The table script runs locally and makes no network requests. The skill does not upload files to an online converter when a tool is missing. Files attached to a Codex conversation and tool output are still subject to the model host’s data settings.
+The table script runs locally and makes no network requests. The skill does not upload files to an online converter when a tool is missing. Files and tool output shared with an assistant are subject to that service’s data settings.
