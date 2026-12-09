@@ -6,7 +6,7 @@
 
 [English](README.md) · [安装](#安装) · [哪些可以转](#哪些可以转) · [哪些无法实现](#哪些无法实现) · [隐私](#隐私)
 
-<img src="assets/workflow.svg" width="100%" alt="检查源文件，转换副本，重新打开成品并核对内容。">
+<img src="assets/workflow-zh.svg" width="100%" alt="检查源文件，转换副本，重新打开成品并核对内容。">
 
 </div>
 
