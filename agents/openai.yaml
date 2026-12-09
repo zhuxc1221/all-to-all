@@ -1,0 +1,3 @@
+interface:
+  display_name: "All to All · 文件格式转换"
+  short_description: "将文档、表格、图片、音视频及其他文件转为所需格式，并检查转换结果"
