@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 118" role="img" aria-labelledby="title desc">
+  <title id="title">All to All file conversion workflow</title>
+  <desc id="desc">Inspect the source, convert a copy, then verify the output.</desc>
+  <rect width="780" height="118" rx="16" fill="#112b37"/>
+  <g fill="none" stroke="#64dfbd" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M37 36h21l11 11v30H37z M58 36v12h11 M45 57h15 M45 65h11"/>
+    <path d="M290 48h33l-8-8 M323 65h-33l8 8"/>
+    <path d="M544 37h31v39h-31z M550 57l6 6 13-15"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-weight="600" font-size="21" fill="#f6f9fa">
+    <text x="87" y="63">Inspect</text><text x="343" y="63">Convert</text><text x="596" y="63">Verify</text>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#b7d6df">
+    <text x="87" y="85">Identify the source</text><text x="343" y="85">Write a copy</text><text x="596" y="85">Reopen and check</text>
+  </g>
+  <path d="M225 58h28m-6-6 6 6-6 6 M480 58h28m-6-6 6 6-6 6" fill="none" stroke="#86a6b1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

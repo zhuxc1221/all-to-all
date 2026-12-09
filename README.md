@@ -1,59 +1,86 @@
-# All to All · 文件格式转换
+<div align="center">
 
-给 Codex 一个文件，告诉它要什么格式、转换后还要用它做什么。这个技能会选择本机可用的工具，并重新打开输出检查结果。仓库自带一个 CSV、TSV、JSON 转换脚本；处理文档、图片和音视频时，技能会调用另行安装的工具。
+# All to All
 
-## 安装与使用
+**A Codex skill for converting files and checking what survives the conversion.**
 
-在 macOS 或 Linux 终端运行以下命令，将技能安装到 Codex 的个人技能目录。Windows 用户可以下载并解压仓库，将包含 `SKILL.md` 的目录命名为 `all-to-all`，放到用户目录下的 `.codex/skills/` 中。已设置 `CODEX_HOME` 时，使用该目录下的 `skills/`。
+[简体中文](README-zh.md) · [Set up](#set-up) · [Conversion guide](#conversion-guide) · [Limits](#conversion-limits) · [Privacy](#privacy)
+
+<img src="assets/workflow.svg" width="100%" alt="Inspect the source, convert a copy, then reopen the output and check what matters.">
+
+</div>
+
+---
+
+Attach a file and tell Codex what you need to do with the result. A PDF for a presentation can become one slide image per page. A deck you plan to edit needs text boxes and graphics rebuilt. The skill uses that distinction to choose a tool and decide what to verify.
+
+## Requirements
+
+- Codex with access to the files and local conversion tools.
+- The bundled table converter needs Python 3.7 or later and uses only the standard library. Other routes need a suitable tool, such as LibreOffice for office documents or FFmpeg for audio and video. Install only what your task needs.
+
+## Set up
+
+The repository root contains [SKILL.md](SKILL.md). Clone it into your personal skills directory on macOS or Linux:
 
 ```sh
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-git clone https://github.com/zhuxc1221/all-to-all.git "${CODEX_HOME:-$HOME/.codex}/skills/all-to-all"
+skills="${CODEX_HOME:-$HOME/.codex}/skills"
+mkdir -p "$skills"
+git clone https://github.com/zhuxc1221/all-to-all.git "$skills/all-to-all"
 ```
 
-在 Codex 中附上文件，然后直接提出要求。例如：
+On Windows, extract the repository to `%USERPROFILE%\.codex\skills\all-to-all`. If you use `CODEX_HOME`, place it under that directory’s `skills` folder. In either case, `SKILL.md` should sit directly inside `all-to-all`.
 
-- `$all-to-all 把这份 Word 转成 PDF，检查表格有没有被截断。`
-- `$all-to-all 把这个视频的中文音轨导出为 MP3。`
-- `$all-to-all 把这份 PDF 做成 PPTX，每页作为一张图，用于投影。`
+Attach a file in Codex and try:
 
-## 哪些可以转
+> Use $all-to-all to convert this CSV to JSON. Keep the account IDs as strings and check that 00123 still has both leading zeros.
 
-箭头表示转换方向。**实测**只覆盖表中写明的样本与检查项。**有条件**表示有明确的转换路线，需要源文件符合条件、本机有对应工具，且本仓库没有对该路线做完整验证。
+## Workflow
 
-| 从 → 到 | 状态 | 条件与结果 |
+| Stage | What the skill does |
+| --- | --- |
+| Inspect | Identify the source format and the parts the user needs, such as a worksheet, audio track, or editable text. |
+| Convert | Choose a reader and writer available locally. Write to a separate path and keep the source. |
+| Verify | Reopen the result. Compare what matters for the task, such as cell values, page layout, or audio duration. Report any losses. |
+
+<a id="哪些可以转"></a>
+
+## Conversion guide
+
+**Tested** means the named sample was converted and checked. **Tool-dependent** routes need a compatible local tool and a check with your file.
+
+| From → to | Status | What to expect |
 | --- | --- | --- |
-| CSV ↔ TSV、CSV ↔ JSON、TSV ↔ JSON | 内置脚本，六个方向实测 | 唯一且非空的表头、等宽记录、字符串字段。测试覆盖中文、前导零、空字符串、引号与单元格内换行。 |
-| DOCX → PDF | LibreOffice 实测 | 一页文字样本，已回读页数与文字。复杂表格、分页和字体替换仍需按文件检查。 |
-| WAV → MP3 | FFmpeg 实测 | 一秒合成音频，已检查输出编码、时长并解码。MP3 是有损格式。 |
-| PPTX / XLSX → PDF | 有条件 | 可用 Office 或 LibreOffice 导出。检查幻灯片字体、工作表打印区域及分页。 |
-| 文本 PDF → TXT / DOCX；扫描 PDF / 图片 → TXT / XLSX | 有条件 | 前者可抽取文字，后者依赖 OCR 和表格重建。阅读顺序、数字及合并单元格需要核对。 |
-| PDF → PPTX | 有条件 | 逐页渲染可得到外观接近的图片幻灯片。若要可编辑文字和图形，需要重建。 |
-| Markdown → HTML / DOCX / EPUB；HTML / DOCX → Markdown | 有条件 | 可用 Pandoc，需带齐图片等资源。样式、交互及复杂版式可能丢失。 |
-| XLSX → CSV；CSV → XLSX | 有条件 | 导出时选定工作表与公式取值。导入时指定编号、日期等列的类型。 |
-| PNG ↔ JPEG；SVG → PNG | 有条件 | 用 Pillow、ImageMagick 或矢量渲染器。JPEG 需要为透明区域选择底色；SVG 栅格化需要目标尺寸。 |
-| MP4 / MKV / MOV → MP3；MKV → MP4 | 有条件 | 提取音频需要源文件含音轨。换容器时检查每条流的兼容性，必要时转码。 |
-| ZIP ↔ TAR | 有条件 | 普通文件可逐项转存。权限、符号链接、时间戳等元数据需独立核验。 |
+| CSV ↔ TSV, CSV ↔ JSON, TSV ↔ JSON | Tested · bundled script | All six directions. Flat string records with unique, nonempty headers. Tests cover leading zeros, Chinese text, empty strings, quotes, and embedded line breaks. |
+| DOCX → PDF | Tested · LibreOffice | Page count and extracted text checked on a one-page document. Check fonts and pagination on more complex documents. |
+| WAV → MP3 | Tested · FFmpeg | A one-second tone was encoded and decoded. Codec and duration were checked. |
+| PPTX or XLSX → PDF | Tool-dependent | Export with an office suite. Check slide fonts, print areas, and page breaks. |
+| PDF → TXT, DOCX, XLSX, or PPTX | Tool-dependent | Extract an existing text layer or use OCR on scans. Tables and editable slides need reconstruction. Image-only slides preserve appearance. |
+| Markdown → HTML, DOCX, or EPUB · HTML or DOCX → Markdown | Tool-dependent | A tool such as Pandoc can convert the document structure. Include linked images and review complex layouts. |
+| XLSX ↔ CSV | Tool-dependent | Select a worksheet and decide how to export formulas. Set column types on import so IDs keep their leading zeros. |
+| PNG ↔ JPEG · SVG → PNG | Tool-dependent | Choose a background for transparent pixels when writing JPEG, and a pixel size when rasterizing SVG. |
+| MP4, MKV, or MOV → MP3 · MKV → MP4 | Tool-dependent | Audio extraction needs an audio track. A container change may also require re-encoding incompatible streams. |
+| ZIP ↔ TAR | Tool-dependent | Check member paths and contents. Permissions, links, and timestamps may change. |
 
-## 哪些无法实现
+<a id="哪些无法实现"></a>
 
-“无法”针对右栏写明的保真要求。有些组合仍能生成可用文件，但无法恢复源文件里没有的信息。
+## Conversion limits
 
-| 从 → 想要的结果 | 无法实现的部分 | 可交付的替代结果 |
-| --- | --- | --- |
-| MP3 → 与压缩前逐采样相同的 WAV | 丢弃的音频细节无法从 MP3 推回 | 可解码为用于剪辑的 PCM WAV；无损母带需要原始录音。 |
-| JPEG → 含原始图层和透明通道的 PSD / PNG | 单张扁平 JPEG 没有原始图层或透明度 | 可生成单层文件；重新抠图得到的是估计的蒙版。 |
-| 照片 / PNG → 原设计的 SVG 路径或精确尺寸的三维 CAD | 像素不能唯一确定原始曲线、遮挡面及真实尺度 | 可描摹二维轮廓；工程建模需要尺寸、视图等额外资料。 |
-| 仅有数值的 CSV → 原 XLSX 的公式、多工作表和样式 | CSV 没有这些工作簿信息 | 可新建一张含原始数值的工作表。 |
-| 扫描 PDF → 原 Word / PPT 的样式、动画和可编辑对象 | 扫描只记录页面外观 | 可交付逐页图片或用 OCR 重建的可编辑稿。 |
-| 无音轨视频 → 原声 MP3；已烧录字幕的视频 → 原字幕文件 | 无音轨可供提取；烧录字幕没有独立的文本轨或原始时间码 | 没有原声需补音源；烧录字幕可用 OCR 估计文字和时间。 |
-| 嵌套 JSON、含数字或 null 的记录 → 由内置脚本无歧义地导出 CSV | 当前脚本会拒绝输入；CSV 本身没有嵌套结构或字段类型 | 先约定展开、转义及空值规则，或使用可保存类型的格式。 |
+| Requested result | What the source can actually provide |
+| --- | --- |
+| MP3 → the original lossless WAV | You can decode to WAV for editing. Audio discarded by MP3 compression cannot be recovered. |
+| Flattened JPEG → original PSD layers or transparency | You can create a single-layer file or estimate a mask. The original layers and alpha channel are absent. |
+| Photo → original SVG paths or dimensionally accurate 3D CAD | You can trace visible outlines. Original curves, hidden geometry, and real dimensions need other source material. |
+| Values-only CSV → original XLSX workbook | You can create a worksheet. The original formulas, other sheets, and formatting are missing. |
+| Scanned PDF → original editable Word or PowerPoint file | OCR can recover some text. A scan does not record styles, slide objects, or animations. |
+| Silent video → original audio · burned-in subtitles → original subtitle file | No audio track can be extracted from a silent file. OCR can estimate caption text and timing from the pixels. |
+| Nested or typed JSON → CSV with the bundled script | The script rejects nested objects, numbers, booleans, and nulls. Agree on a mapping or choose a typed format. |
 
-遇到未列出的格式，技能会先确认是否有读取器和目标写入器。缺解码器、缺字体、文件损坏或没有解密密码会影响当前任务；这些情况与“格式本身无法保留信息”分别说明。更多路线见[转换参考](references/routes.md)。
+For an unlisted pair, the skill checks whether a reader and writer exist. Missing software, a damaged file, or a required password can block a conversion even when the format pair is feasible. See the [format notes (Chinese)](references/routes.md).
 
-## 单独运行表格脚本
+## Run the table converter
 
-只需 Python 3.7 或更高版本，无第三方 Python 依赖。从仓库根目录运行：
+From the repository root:
 
 ```sh
 python3 scripts/table_convert.py input.csv output.json
@@ -61,4 +88,8 @@ python3 scripts/table_convert.py input.tsv output.csv --input-encoding gb18030
 python3 -m unittest discover -s tests -v
 ```
 
-输入默认按 UTF-8 读取，接受 BOM；输出为 UTF-8。目标已存在时脚本会退出并保留原文件。所有行都会读入内存，适合中小型表格。技能默认在本机处理文件，不会因为缺少转换器而自行将材料上传到在线服务。
+Input defaults to UTF-8 and accepts a BOM. Output is UTF-8. The script holds the table in memory, reads the result back before delivery, and refuses to overwrite an existing file.
+
+## Privacy
+
+The table script runs locally and makes no network requests. The skill does not upload files to an online converter when a tool is missing. Files attached to a Codex conversation and tool output are still subject to the model host’s data settings.
